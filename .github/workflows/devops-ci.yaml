@@ -1,0 +1,40 @@
+name: DevOps CI Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+
+      - name: Run Go unit tests
+        run: |
+          for SERVICE in shippingservice productcatalogservice; do
+            echo "Testing $SERVICE"
+            cd src/$SERVICE
+            go test ./...
+            cd ../..
+          done
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0'
+
+      - name: Run Cart Service tests
+        run: dotnet test src/cartservice/
