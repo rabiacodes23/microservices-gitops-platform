@@ -46,14 +46,24 @@ spec:
         image: us-central1-docker.pkg.dev/google-samples/microservices-demo/recommendationservice:v0.10.4
         ports:
         - containerPort: 8080
+        startupProbe:
+          grpc:
+            port: 8080
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 30
         readinessProbe:
-          periodSeconds: 5
           grpc:
             port: 8080
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
         livenessProbe:
-          periodSeconds: 5
           grpc:
             port: 8080
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
         env:
         - name: PORT
           value: "8080"
